@@ -11,7 +11,7 @@ class User extends Authenticatable {
     protected $hidden = ['password','remember_token'];
     protected function casts(): array { return ['email_verified_at'=>'datetime','password'=>'hashed']; }
     public function attendances(): HasMany { return $this->hasMany(Attendance::class, 'student_id'); }
-    public function latestAttendance(): HasOne { return $this->hasOne(Attendance::class, 'student_id')->latestOfMany(); }
+    public function latestAttendance(): HasOne { return $this->hasOne(Attendance::class, 'student_id')->latestOfMany('time_in'); }
     public function latestTimeOut(): HasOne { return $this->hasOne(Attendance::class, 'student_id')->whereNotNull('time_out')->latestOfMany('time_out'); }
     public function isStaff(): bool { return in_array($this->role, ['staff','admin'], true); }
 }

@@ -17,7 +17,15 @@
                                 <td><a href="{{ route('students.show',$scholar) }}">{{ $scholar->name }}</a></td>
                                 <td>{{ $latest?->time_in?->format('h:i A') ?? '—' }}</td>
                                 <td>{{ $latest?->time_out?->format('h:i A') ?? '—' }}</td>
-                                <td><span class="badge {{ $latest && !$latest->time_out ? 'badge-warn' : 'badge-green' }}">{{ $latest ? ($latest->time_out ? 'Outside' : 'Inside') : 'No entry' }}</span></td>
+                                <td>
+                                    @if(!$latest)
+                                        <span class="badge badge-muted">No entry</span>
+                                    @elseif($latest->time_out)
+                                        <span class="badge badge-blue">Outside</span>
+                                    @else
+                                        <span class="badge badge-green">Inside</span>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

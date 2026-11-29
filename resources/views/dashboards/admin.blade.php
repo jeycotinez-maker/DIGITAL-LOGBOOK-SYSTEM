@@ -6,18 +6,71 @@
     <main class="dashboard admin-dashboard">
         <header class="page-heading">
             <div>
-                <div class="eyebrow">MAIN SERVER DASHBOARD</div>
+                <div class="eyebrow">SYSTEM ADMINISTRATION</div>
                 <h1>Administrator Dashboard</h1>
-                <p>Live student attendance and system activity.</p>
+                <p>Manage. Configure. Analyze.</p>
             </div>
-            <span class="status-pill">{{ now()->format('D, M j · g:i A') }}</span>
+            <span class="status-pill">Administrator access</span>
         </header>
 
-        <section class="stats-grid" aria-label="Live student totals">
-            <div class="stat"><span>Total students</span><strong>{{ $totalStudents }}</strong></div>
-            <div class="stat"><span>Currently inside</span><strong>{{ $inside }}</strong></div>
-            <div class="stat"><span>Currently outside</span><strong>{{ $outside }}</strong></div>
-            <div class="stat"><span>Not logged in</span><strong>{{ $notLoggedIn }}</strong></div>
+        <section class="stats-grid" aria-label="System overview">
+            <div class="stat"><span>Total Students</span><strong>{{ number_format($totalStudents) }}</strong></div>
+            <div class="stat"><span>Registered Accounts</span><strong>{{ number_format($totalAccounts) }}</strong></div>
+            <div class="stat"><span>Today's Logbook Sessions</span><strong>{{ number_format($todayLogs) }}</strong></div>
+            <div class="stat stat-orange"><span>Sessions Completed Today</span><strong>{{ $completionRate === null ? '—' : $completionRate.'%' }}</strong></div>
+        </section>
+
+        <div class="admin-analysis-grid">
+            <section class="panel chart-panel">
+                <div class="panel-head">
+                    <div><h2>System Analytics</h2><p class="muted">Attendance sessions by day.</p></div>
+                    <div class="chart-legend"><span><i class="legend-dot legend-current"></i>This Week</span><span><i class="legend-dot legend-previous"></i>Last Week</span></div>
+                </div>
+                @php
+                    $chartValues = array_merge(array_column($weeklyAttendance, 'this_week'), array_column($weeklyAttendance, 'last_week'));
+                    $chartMax = max(1, ...$chartValues);
+                    $chartX = fn (int $index): int => 42 + ($index * 78);
+                    $chartY = fn (int $value): float => 170 - (($value / $chartMax) * 125);
+                    $thisWeekPoints = collect($weeklyAttendance)->values()->map(fn ($day, $index) => $chartX($index).','.round($chartY($day['this_week']), 1))->implode(' ');
+                    $lastWeekPoints = collect($weeklyAttendance)->values()->map(fn ($day, $index) => $chartX($index).','.round($chartY($day['last_week']), 1))->implode(' ');
+                @endphp
+                <div class="chart-wrap">
+                    <svg class="attendance-chart" viewBox="0 0 530 205" role="img" aria-labelledby="attendance-chart-title attendance-chart-description">
+                        <title id="attendance-chart-title">Weekly attendance comparison</title>
+                        <desc id="attendance-chart-description">Daily attendance sessions compared with the previous week.</desc>
+                        <line x1="30" y1="45" x2="510" y2="45" class="chart-grid-line"/>
+                        <line x1="30" y1="85" x2="510" y2="85" class="chart-grid-line"/>
+                        <line x1="30" y1="125" x2="510" y2="125" class="chart-grid-line"/>
+                        <line x1="30" y1="170" x2="510" y2="170" class="chart-grid-line"/>
+                        <polyline points="{{ $lastWeekPoints }}" class="chart-line chart-line-previous"/>
+                        <polyline points="{{ $thisWeekPoints }}" class="chart-line chart-line-current"/>
+                        @foreach($weeklyAttendance as $index => $day)
+                            <circle cx="{{ $chartX($index) }}" cy="{{ round($chartY($day['last_week']), 1) }}" r="3" class="chart-point chart-point-previous"/>
+                            <circle cx="{{ $chartX($index) }}" cy="{{ round($chartY($day['this_week']), 1) }}" r="4" class="chart-point chart-point-current"/>
+                            <text x="{{ $chartX($index) }}" y="194" text-anchor="middle" class="chart-day">{{ $day['label'] }}</text>
+                        @endforeach
+                    </svg>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>Quick Actions</h2></div>
+                <div class="admin-quick-actions">
+                    <a class="action-card" href="{{ route('students.index') }}"><span>♙</span><strong>Manage Students</strong><small>Student accounts and records</small></a>
+                    <a class="action-card" href="{{ route('reports.index') }}"><span>▤</span><strong>Generate Reports</strong><small>Review and export attendance</small></a>
+                    <a class="action-card" href="{{ route('system.logs') }}"><span>◷</span><strong>View Logs</strong><small>Browse recorded activity</small></a>
+                    <a class="action-card" href="{{ route('settings.academic') }}"><span>⚙</span><strong>System Settings</strong><small>Manage academic information</small></a>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel current-status-panel" aria-label="Current student status">
+            <div class="panel-head"><div><h2>Current Student Status</h2><p class="muted">Based on each student's latest logbook session.</p></div></div>
+            <div class="status-summary">
+                <span><i class="status-dot status-inside"></i>{{ number_format($inside) }} Inside</span>
+                <span><i class="status-dot status-outside"></i>{{ number_format($outside) }} Outside</span>
+                <span><i class="status-dot status-overdue"></i>{{ number_format($notReturned) }} Not Yet Returned</span>
+                <span><i class="status-dot status-unlogged"></i>{{ number_format($notLoggedIn) }} Not Logged In</span>
+            </div>
         </section>
 
         <section class="panel">
@@ -57,6 +110,7 @@
                         <option value="inside" @selected(request('status') === 'inside')>Inside</option>
                         <option value="outside" @selected(request('status') === 'outside')>Outside</option>
                         <option value="not_logged_in" @selected(request('status') === 'not_logged_in')>Not logged in</option>
+                        <option value="not_returned" @selected(request('status') === 'not_returned')>Not yet returned</option>
                     </select>
                 </label>
                 <div class="admin-filter-actions">
@@ -93,6 +147,8 @@
                                         <span class="badge badge-green">Inside</span>
                                     @elseif($student->dashboard_status === 'outside')
                                         <span class="badge badge-blue">Outside</span>
+                                    @elseif($student->dashboard_status === 'not_returned')
+                                        <span class="badge badge-warn">Not returned</span>
                                     @else
                                         <span class="badge badge-muted">Not logged in</span>
                                     @endif

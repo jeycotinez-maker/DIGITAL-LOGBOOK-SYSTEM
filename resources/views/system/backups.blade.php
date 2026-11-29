@@ -12,7 +12,10 @@
             <h2>Download a database backup</h2>
             @if($supported)
                 <p class="muted">A fresh SQLite snapshot will be generated and downloaded. It includes the current user, attendance, and system log records. The temporary server-side file is removed after download.</p>
-                <a class="btn btn-primary" href="{{ route('system.backups.download') }}">Create and download backup</a>
+                <form method="POST" action="{{ route('system.backups.download') }}">
+                    @csrf
+                    <button class="btn btn-primary" type="submit">Create and download backup</button>
+                </form>
             @else
                 <p class="alert error">This download action currently supports SQLite databases only. Your configured database is not SQLite.</p>
             @endif

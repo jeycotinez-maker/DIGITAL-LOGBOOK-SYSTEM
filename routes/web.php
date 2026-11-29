@@ -38,9 +38,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/export', [ReportController::class, 'export'])->middleware('role:admin,staff')->name('reports.export');
     Route::get('/settings/academic', [AcademicSettingController::class, 'edit'])->middleware('role:admin')->name('settings.academic');
     Route::post('/settings/academic', [AcademicSettingController::class, 'update'])->middleware('role:admin')->name('settings.academic.update');
+    Route::get('/server', [SystemController::class, 'index'])->middleware('role:admin')->name('system.dashboard');
     Route::get('/database', [SystemController::class, 'database'])->middleware('role:admin')->name('system.database');
     Route::get('/system-logs', [SystemController::class, 'logs'])->middleware('role:admin')->name('system.logs');
     Route::get('/backups', [SystemController::class, 'backups'])->middleware('role:admin')->name('system.backups');
-    Route::get('/backups/download', [SystemController::class, 'downloadBackup'])->middleware('role:admin')->name('system.backups.download');
+    Route::post('/backups/download', [SystemController::class, 'downloadBackup'])->middleware('role:admin')->name('system.backups.download');
     Route::get('/security', [SystemController::class, 'security'])->middleware('role:admin')->name('system.security');
 });

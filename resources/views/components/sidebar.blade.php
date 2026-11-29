@@ -15,6 +15,7 @@
  <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*')?'active':'' }}">▤ <span>Reports</span></a>
  @endif
  @if(auth()->user()->role==='admin')
+ <a href="{{ route('system.dashboard') }}" class="{{ request()->routeIs('system.dashboard')?'active':'' }}">▣ <span>Server Panel</span></a>
  <a href="{{ route('system.database') }}" class="{{ request()->routeIs('system.database')?'active':'' }}">▦ <span>Database</span></a>
  <a href="{{ route('system.logs') }}" class="{{ request()->routeIs('system.logs')?'active':'' }}">≡ <span>System Logs</span></a>
  <a href="{{ route('system.backups') }}" class="{{ request()->routeIs('system.backups*')?'active':'' }}">⇩ <span>Backups</span></a>
