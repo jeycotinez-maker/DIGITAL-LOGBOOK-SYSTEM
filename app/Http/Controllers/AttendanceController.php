@@ -23,7 +23,7 @@ class AttendanceController extends Controller {
         $ipAddress = $request->ip();
         $data = $request->validate([
             'pn_id'=>$this->pnIdRules($request),
-            'block_section'=>$this->blockRules($request),
+            'block_section'=>$this->blockRules(),
             'password'=>$this->attendancePasswordRules($request),
             'remarks'=>'nullable|string|max:250',
         ], $this->attendanceValidationMessages());
@@ -49,7 +49,7 @@ class AttendanceController extends Controller {
         $actorId = $actor->getAuthIdentifier();
         $data = $request->validate([
             'pn_id'=>$this->pnIdRules($request),
-            'block_section'=>$this->blockRules($request),
+            'block_section'=>$this->blockRules(),
             'password'=>$this->attendancePasswordRules($request),
         ], $this->attendanceValidationMessages());
         $target = $this->targetUser($request,$actor,$data);
@@ -113,10 +113,8 @@ class AttendanceController extends Controller {
         }
         return ['nullable','string','max:20'];
     }
-    private function blockRules(Request $request): array {
-        return $request->routeIs('admin.students.logbook.*')
-            ? ['required','string','max:40']
-            : ['nullable','string','max:40'];
+    private function blockRules(): array {
+        return ['nullable','string','max:40'];
     }
     private function attendancePasswordRules(Request $request): array {
         return $request->routeIs('admin.students.logbook.*')
@@ -127,19 +125,12 @@ class AttendanceController extends Controller {
         return [
             'pn_id.required'=>'Enter the student ID (PN ID) before recording attendance.',
             'pn_id.exists'=>'No registered student was found with this ID. Check the PN ID and try again.',
-            'block_section.required'=>'Enter the student block before recording attendance.',
             'password.required'=>'Enter the password used by this student account.',
         ];
     }
     private function targetUser(Request $request, User $actor, array $data): User {
         if (!$actor->isStaff() || !$request->filled('pn_id')) return $actor;
         $target = User::where('pn_id',$data['pn_id'])->where('role','student')->firstOrFail();
-        if ($request->routeIs('admin.students.logbook.*')
-            && trim((string)$target->block_section) !== trim($data['block_section'])) {
-            throw ValidationException::withMessages([
-                'block_section'=>'The Student Block does not match the registered block for this PN ID. Check both fields and try again.',
-            ]);
-        }
         if ($request->routeIs('admin.students.logbook.*')
             && !Hash::check($data['password'], $target->password)) {
             throw ValidationException::withMessages([
