@@ -56,8 +56,6 @@
                 <div class="panel-head"><h2>Quick Actions</h2></div>
                 <div class="admin-quick-actions">
                     <a class="action-card" href="{{ route('students.index') }}"><span>♙</span><strong>Manage Students</strong><small>Student accounts and records</small></a>
-                    <a class="action-card" href="{{ route('reports.index') }}"><span>▤</span><strong>Generate Reports</strong><small>Review and export attendance</small></a>
-                    <a class="action-card" href="{{ route('system.logs') }}"><span>◷</span><strong>View Logs</strong><small>Browse recorded activity</small></a>
                     <a class="action-card" href="{{ route('settings.academic') }}"><span>⚙</span><strong>System Settings</strong><small>Manage academic information</small></a>
                 </div>
             </section>
@@ -140,8 +138,8 @@
                                 <td><strong>{{ $student->name }}</strong></td>
                                 <td>{{ $student->pn_id ?: '—' }}</td>
                                 <td>{{ $student->batch_year ?: '—' }} / {{ $student->block_section ?: '—' }}</td>
-                                <td>{{ $student->dashboard_time_out?->format('M j, Y g:i A') ?? '—' }}</td>
-                                <td>{{ $student->latestAttendance?->time_in?->format('M j, Y g:i A') ?? '—' }}</td>
+                                <td>{{ $student->dashboard_time_out?->timezone(config('app.display_timezone'))->format('M j, Y g:i A') ?? '—' }}</td>
+                                <td>{{ $student->latestAttendance?->time_in?->timezone(config('app.display_timezone'))->format('M j, Y g:i A') ?? '—' }}</td>
                                 <td>
                                     @if($student->dashboard_status === 'inside')
                                         <span class="badge badge-green">Inside</span>
@@ -174,45 +172,6 @@
             </div>
         </section>
 
-        <section class="admin-system-grid">
-            <div class="panel admin-activity">
-                <div class="panel-head"><h2>System Activity</h2><a href="{{ route('system.logs') }}">View all</a></div>
-                @forelse($activity as $log)
-                    <div class="activity-row">
-                        <span class="activity-mark {{ str_starts_with($log->action, 'time_') ? 'activity-mark-blue' : '' }}"></span>
-                        <div>
-                            <strong>
-                                @switch($log->action)
-                                    @case('time_in') Student signed in @break
-                                    @case('time_out') Student signed out @break
-                                    @case('user_logged_in') User logged in @break
-                                    @case('user_logged_out') User logged out @break
-                                    @case('student_registered') Student account created @break
-                                    @case('staff_registered') Staff account created @break
-                                    @case('admin_registered') Admin account created @break
-                                    @default {{ str_replace('_', ' ', ucfirst($log->action)) }}
-                                @endswitch
-                            </strong>
-                            <span>{{ data_get($log->details, 'student', $log->user?->name ?? 'System') }}</span>
-                        </div>
-                        <time>{{ $log->created_at?->format('g:i A') }}</time>
-                    </div>
-                @empty
-                    <p class="empty">No system activity has been recorded yet.</p>
-                @endforelse
-            </div>
-            <div class="panel admin-health">
-                <div class="panel-head"><h2>Database Health</h2><a href="{{ route('system.database') }}">Details</a></div>
-                <span class="health-indicator {{ $databaseHealthy ? 'health-ok' : 'health-error' }}">
-                    {{ $databaseHealthy ? 'Connected' : 'Unavailable' }}
-                </span>
-                <p class="muted">Connection: {{ config('database.default') }}</p>
-                <hr>
-                <div class="panel-head"><h2>Server Status</h2></div>
-                <span class="health-indicator health-ok">Online</span>
-                <p class="muted">This dashboard is responding to requests.</p>
-            </div>
-        </section>
     </main>
 </div>
 @endsection

@@ -11,7 +11,7 @@ class StudentController extends Controller {
     }
     public function show(User $user) {
         abort_unless($user->role === 'student',404);
-        $records = $user->attendances()->latest('date')->paginate(15);
+        $records = $user->attendances()->orderByDesc('created_at')->orderByDesc('id')->get();
         return view('students.show',compact('user','records'));
     }
 }

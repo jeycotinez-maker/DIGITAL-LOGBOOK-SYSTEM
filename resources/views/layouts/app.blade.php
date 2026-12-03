@@ -9,7 +9,7 @@
 <body class="{{ auth()->check() ? 'is-auth' : 'is-guest' }}">
 @guest
 <header class="topbar">
- <a class="brand" href="{{ route('home') }}"><span class="brand-mark">PN</span><span><b>Smart Logbook Tracker</b><small>Track. Monitor. Ensure.</small></span></a>
+ <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('images/pn-logo.png') }}" alt="Passerelles Numériques Philippines"><span><b>Smart Logbook Tracker</b><small>Track. Monitor. Ensure.</small></span></a>
 </header>
 @endguest
 @auth
@@ -18,8 +18,8 @@
  <span class="user-meta"><b>{{ auth()->user()->name }}</b><small>{{ ucfirst(auth()->user()->role) }}</small></span>
 </div>
 @endauth
-@if(session('success'))<div class="alert success">{{ session('success') }}</div>@endif
-@if($errors->any())<div class="alert error"><b>Please check the following:</b><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 @yield('content')
+@if(session('success'))<div class="alert success">{{ session('success') }}</div>@endif
+@if($errors->any() && !request()->routeIs('admin.logbook.index'))<div class="alert error"><b>Please check the following:</b><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 @guest<footer class="footer">Passerelles Numériques Philippines · Smart Logbook Tracker</footer>@endguest
 </body></html>

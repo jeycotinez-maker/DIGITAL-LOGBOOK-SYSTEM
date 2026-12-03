@@ -6,7 +6,34 @@
     <main class="dashboard">
         <a class="back-link" href="{{ route('students.index') }}">← Students</a>
         <header class="page-heading"><div><div class="eyebrow">STUDENT PROFILE</div><h1>{{ $user->name }}</h1><p>{{ $user->pn_id ?? 'No PN ID' }} · Batch {{ $user->batch_year ?? '—' }} · Block {{ $user->block_section ?? '—' }}</p></div></header>
-        <section class="panel"><h2>Attendance history</h2>@include('attendance.table',['records'=>$records])<div class="pagination">{{ $records->links() }}</div></section>
+        <section class="panel">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Date</th><th>Student</th><th>Time In</th><th>Time Out</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @forelse($records as $record)
+                            <tr>
+                                <td>{{ ($record->time_in ?? $record->time_out)?->timezone(config('app.display_timezone'))->format('M d, Y') ?? '—' }}</td>
+                                <td>{{ $user->name }}</td>
+                                <td>{{ $record->time_in?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
+                                <td>{{ $record->time_out?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
+                                <td>
+                                    @if($record->time_in && $record->time_out)
+                                        <span class="badge badge-muted">Complete</span>
+                                    @elseif($record->time_out)
+                                        <span class="badge badge-muted">Outside</span>
+                                    @else
+                                        <span class="badge badge-green">Inside</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="empty">No attendance records for this student.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 </div>
 @endsection

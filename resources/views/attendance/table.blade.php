@@ -4,12 +4,20 @@
         <tbody>
             @forelse($records as $record)
                 <tr>
-                    <td>{{ $record->date?->format('M d, Y') }}</td>
+                    <td>{{ ($record->time_in ?? $record->time_out)?->timezone(config('app.display_timezone'))->format('M d, Y') ?? '—' }}</td>
                     <td>{{ $record->student?->name ?? '—' }}</td>
                     <td>{{ $record->student?->pn_id ?? '—' }}</td>
-                    <td>{{ $record->time_in?->format('h:i A') ?? '—' }}</td>
-                    <td>{{ $record->time_out?->format('h:i A') ?? '—' }}</td>
-                    <td><span class="badge {{ $record->time_out ? 'badge-muted' : 'badge-green' }}">{{ $record->time_out ? 'Complete' : 'Inside' }}</span></td>
+                    <td>{{ $record->time_in?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
+                    <td>{{ $record->time_out?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
+                    <td>
+                        @if($record->time_in && $record->time_out)
+                            <span class="badge badge-muted">Complete</span>
+                        @elseif($record->time_out)
+                            <span class="badge badge-muted">Outside</span>
+                        @else
+                            <span class="badge badge-green">Inside</span>
+                        @endif
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="6" class="empty">No attendance records found.</td></tr>

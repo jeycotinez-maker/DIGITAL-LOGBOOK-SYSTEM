@@ -31,7 +31,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:student')->name('academic.edit');
     Route::post('/attendance/time-in', [AttendanceController::class, 'timeIn'])->middleware('role:student,staff,admin')->name('attendance.timein');
     Route::post('/attendance/time-out', [AttendanceController::class, 'timeOut'])->middleware('role:student,staff,admin')->name('attendance.timeout');
-    Route::get('/attendance', [AttendanceController::class, 'index'])->middleware('role:staff,admin')->name('attendance.index');
+    Route::post('/students/logbook/time-in', [AttendanceController::class, 'timeIn'])->middleware('role:admin')->name('admin.students.logbook.timein');
+    Route::post('/students/logbook/time-out', [AttendanceController::class, 'timeOut'])->middleware('role:admin')->name('admin.students.logbook.timeout');
+    Route::get('/admin/logbook', fn () => view('attendance.admin-logbook'))->middleware('role:admin')->name('admin.logbook.index');
+    Route::get('/attendance', [AttendanceController::class, 'index'])->middleware('role:student,staff,admin')->name('attendance.index');
     Route::get('/students', [StudentController::class, 'index'])->middleware('role:staff,admin')->name('students.index');
     Route::get('/students/{user}', [StudentController::class, 'show'])->middleware('role:staff,admin')->name('students.show');
     Route::get('/reports', [ReportController::class, 'index'])->middleware('role:staff,admin')->name('reports.index');

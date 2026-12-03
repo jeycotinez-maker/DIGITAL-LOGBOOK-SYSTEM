@@ -1,6 +1,6 @@
 # SmartLog — PNPh Digital Logbook
 
-This package contains a Laravel 12 application source tree based on the supplied PNPh SmartLog SRS, system architecture, ERD, flowchart, and frontend starter ZIP.
+This package contains a Laravel 12 application for the PNPh SmartLog digital logbook.
 
 ## Requirements
 - PHP 8.2 or newer with PDO MySQL, OpenSSL, Mbstring, Tokenizer, XML, Ctype, JSON, BCMath, Fileinfo

@@ -181,6 +181,17 @@ tbody tr:nth-child(even){background:#f7faff}
 .logbook-icon-out{background:#fff0f0;color:#a52b2b}
 .logbook-choice button:disabled{opacity:.45;cursor:not-allowed}
 .logbook-dialog-footer{display:flex;justify-content:flex-end}
+.admin-logbook-form{display:grid;gap:16px;margin:20px 0}
+.admin-logbook-form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#33445c}
+.admin-logbook-form input{width:100%;border:1px solid #cbd9ec;border-radius:9px;padding:12px;background:#fff;color:var(--ink)}
+.admin-logbook-panel{width:100%;max-width:760px}
+.admin-logbook-form input[aria-invalid="true"]{border-color:#d94343;box-shadow:0 0 0 3px #d9434322}
+.field-error{color:#a52b2b;font-size:12px;font-weight:600;line-height:1.4}
+.inline-error{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:8px;background:#fff0f0;color:#a52b2b;font-size:13px;font-weight:600}
+.filter-row select{width:100%;border:1px solid #cbd9ec;border-radius:9px;padding:12px;background:#fff;color:var(--ink)}
+.filter-row select:focus{border-color:#4188e4;box-shadow:0 0 0 3px #1a70d51a}
+.admin-logbook-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-logbook-exit{display:flex;justify-content:flex-end}
 .monitoring-layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:15px;align-items:start}
 .monitoring-panel,.alerts-panel{margin-top:0}
 .monitoring-filters{display:grid;grid-template-columns:minmax(100px,.65fr) minmax(140px,1.1fr) minmax(130px,.85fr) auto;align-items:end;gap:9px;margin-bottom:12px}
@@ -270,6 +281,10 @@ tbody tr:nth-child(even){background:#f7faff}
  .filter-buttons{grid-column:1/-1}
  .server-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:900px){
+ .student-profile-panel{align-items:flex-start;flex-wrap:wrap}
+ .student-profile-copy{flex:1 1 240px}
+}
 @media(max-width:800px){
  .monitoring-layout,.admin-analysis-grid,.server-content-grid{grid-template-columns:1fr}
  .alerts-panel{order:2}
@@ -283,6 +298,7 @@ tbody tr:nth-child(even){background:#f7faff}
  .student-avatar{flex-basis:60px;width:60px;height:60px;font-size:24px}
  .student-profile-copy{flex-basis:calc(100% - 78px)}
  .profile-readonly{margin-left:78px}
+ .student-profile-panel>.btn{flex:1 1 160px}
  .student-dashboard-grid{grid-template-columns:1fr}
  .logbook-actions{grid-template-columns:1fr}
  .monitoring-filters{grid-template-columns:1fr}
@@ -303,3 +319,205 @@ tbody tr:nth-child(even){background:#f7faff}
 .prototype-landing .hero p{margin:5px 0;font-size:15px}
 .prototype-landing .hero-actions{margin-top:16px}
 @media(max-width:650px){.prototype-landing .hero{padding:24px 18px}}
+
+/* Passerelles Numériques brand palette */
+:root{
+ --navy:#202326;
+ --navy2:#34393c;
+ --blue:#087b9e;
+ --ink:#25292c;
+ --muted:#66727a;
+ --line:#dce2e5;
+ --bg:#f4f6f7;
+ --brand-cyan:#159FC4;
+ --brand-orange:#FF9933;
+ --c-blue:#def7ff;
+ --c-orange:#fff0dd;
+ --orange:#df7811
+}
+body{background:var(--bg)}
+a{color:var(--blue)}
+.brand-logo{display:block;width:150px;max-width:42vw;height:auto;object-fit:contain}
+.side-logo{display:block;width:min(180px,100%);height:auto;padding:6px 8px;border-radius:8px;background:#fff;object-fit:contain}
+.side-title{color:#17333b;font-size:11px;letter-spacing:1px}
+.side-tag{color:#295d6c}
+.hero{color:var(--ink);background:radial-gradient(850px 240px at 50% 0%,#22bbea40,transparent 72%),linear-gradient(135deg,#e8faff,#f8fcfd)}
+.hero .eyebrow{color:#087b9e}
+.hero h1{color:#087b9e}
+.hero p{color:#465a60}
+.brand-panel{background:linear-gradient(145deg,#fff,#eafaff)}
+.brand-panel strong{color:#087b9e}
+.btn-primary{background:var(--brand-orange);color:#202326}
+.btn-outline{border-color:#b9dbe5;color:#087b9e}
+.btn-blue{background:linear-gradient(135deg,#0f3f8c,#2a79ea);color:#fff}
+.status-pill{background:#e4f8fd;color:#086b88}
+.sidebar{background:linear-gradient(180deg,#0b2a63 0%,#071a45 100%)}
+.sidebar nav a,.side-bottom button{color:#d6e4ff}
+.sidebar nav a.active{background:linear-gradient(90deg,#2a79ea,#1b63d6);color:#fff;box-shadow:0 4px 14px #1b63d655}
+.sidebar nav a:hover{background:#17408f;color:#fff}
+
+.side-bottom{border-top-color:#ffffff88}
+.page-heading{background:radial-gradient(900px 220px at 85% -40%,#4d97f0aa,transparent 60%),linear-gradient(100deg,#0a2358 0%,#0f3f8c 55%,#2f80dc 100%)}
+.page-heading h1{color:#fff}
+.page-heading p{color:#d4e5ff}
+.page-heading .status-pill{background:#ffffff26;color:#fff}
+.user-float{color:#fff}
+.user-meta small{color:#c3d9fb}
+.stats-grid>.stat:nth-child(1){background:linear-gradient(135deg,#def7ff,#f3fcff)}
+.stats-grid>.stat:nth-child(3){background:linear-gradient(135deg,#fff0dd,#fff9f1)}
+.stats-grid>.stat:nth-child(4){background:linear-gradient(135deg,#e7f5f8,#f7fcfd)}
+.badge-blue{background:#e5efff;color:#1556a5}
+.event-arrow-out{background:#e5efff;color:#1556a5}
+.activity-mark-blue{background:#1264d8}
+.status-outside{background:#1264d8;color:#fff}
+.metric-ring{border-right-color:#1264d8}
+.server-card-icon.icon-blue{background:#def7ff;color:#087b9e}
+.server-function>span{color:#087b9e}
+.server-nav a.active,.server-nav a:hover{background:#e4f8fd;color:#086b88}
+.prototype-role-icon{background:#def7ff}
+.prototype-role-action{background:var(--brand-orange);color:#202326}
+.prototype-staff .prototype-role-action{background:#09845a;color:#fff}
+.prototype-server .prototype-role-action{background:#087b9e;color:#fff}
+.feature-panel{background:#e5f8fc;color:#263c42}
+.feature-panel h2{color:#202326}
+.feature-panel li{color:#344a50}
+.feature-panel li:before{background:var(--brand-cyan);color:#10262d}
+.student-avatar{background:linear-gradient(145deg,#def7ff,#a5e8f7)}
+.profile-readonly{background:#e4f8fd;color:#086b88}
+.logbook-dialog::backdrop{background:#17191bcc}
+@media(max-width:650px){
+ .brand-logo{width:clamp(105px,40vw,150px)}
+ .side-brand{flex-direction:row;align-items:center;gap:8px}
+ .side-logo{width:clamp(96px,30vw,130px);padding:4px}
+ .side-title{font-size:9px}
+ .side-tag{display:none}
+}
+.eyebrow{color:#087b9e}
+.status-dot.status-outside{background:#1264d8}
+.status-outside{background:#1264d8;color:#fff}
+.badge-blue{background:#e5efff;color:#1556a5}
+.btn-outline:hover{background:#e4f8fd}
+.btn-primary:hover{background:#f28b24}
+.role-card:hover{border-color:#22bbea;box-shadow:0 8px 22px #22bbea26}
+.prototype-admin .prototype-role-action{background:var(--brand-orange);color:#202326}
+.admin-student-table th{background:#0a2358;color:#fff}
+th{background:#0a2358;color:#fff;border-bottom:0}
+.prototype-admin .prototype-role-icon{background:#fff0dd}
+.admin-quick-actions .action-card>span{color:#1264d8}
+.legend-current{background:#1264d8}
+.chart-line-current{stroke:#1264d8}
+.chart-point-current{fill:#1264d8}
+.server-function:hover{border-color:#22bbea}
+
+/* More defined and readable sign-in choices */
+.auth-card{
+ border:1px solid #a8dce8;
+ border-top:5px solid var(--brand-cyan);
+ background:linear-gradient(145deg,#fff,#f1fbfd);
+ box-shadow:0 14px 34px #087b9e24
+}
+.auth-card.wide{max-width:780px;padding:30px}
+.auth-card:not(.wide){max-width:470px}
+.auth-card h1{font-size:32px}
+.auth-card>p{font-size:15px}
+.back-link{font-size:14px}
+.role-grid{gap:14px;margin-top:24px}
+.role-card{
+ display:flex;
+ min-height:218px;
+ flex-direction:column;
+ align-items:center;
+ padding:20px 16px;
+ border:1px solid #b8e4ed;
+ border-top:4px solid var(--brand-cyan);
+ border-radius:15px;
+ background:linear-gradient(180deg,#fff,#f5fcfd);
+ box-shadow:0 7px 17px #16566b17
+}
+.role-card:nth-child(2){border-top-color:var(--brand-orange)}
+.role-card:hover{
+ border-color:var(--brand-cyan);
+ background:#fff;
+ box-shadow:0 12px 24px #087b9e29;
+ transform:translateY(-3px)
+}
+.role-icon{
+ display:grid;
+ width:58px;
+ height:58px;
+ place-items:center;
+ margin:0 auto 4px;
+ border-radius:16px;
+ background:#dff7ff;
+ font-size:32px
+}
+.role-card:nth-child(2) .role-icon{background:#fff0dd}
+.role-card h2{margin:8px 0;font-size:19px}
+.role-card p{min-height:60px;margin:0 0 10px;font-size:14px;line-height:1.45}
+.circle-arrow{
+ width:34px;
+ height:34px;
+ flex:0 0 auto;
+ background:var(--brand-orange);
+ color:#202326;
+ font-size:17px
+}
+.form-stack{gap:17px}
+.form-stack label{font-size:14px}
+.form-stack input{min-height:48px;border-color:#b8dfe8;font-size:15px}
+.form-stack input:focus{border-color:#087b9e;box-shadow:0 0 0 3px #22bbea33}
+.auth-card .btn{min-height:48px;font-size:16px;font-weight:800}
+@media(max-width:650px){
+ .auth-card.wide{padding:24px 18px}
+ .role-card{min-height:200px}
+ .role-card p{min-height:0;font-size:14px}
+}
+
+/* Keep sidebar branding and account details legible without crowding headers. */
+.side-brand{
+ width:100%;
+ min-width:0;
+ flex-direction:column;
+ align-items:center;
+ gap:8px;
+ padding:8px 6px 22px;
+ color:#fff;
+}
+.side-logo{width:min(180px,100%);height:auto;max-height:none;object-fit:contain}
+.side-title{
+ color:#fff;
+ font-size:12px;
+ font-weight:800;
+ line-height:1.2;
+ letter-spacing:.8px;
+ text-align:center;
+ text-shadow:0 1px 3px #041633;
+}
+.side-tag{
+ color:#d5e5ff;
+ font-size:11px;
+ line-height:1.3;
+ text-align:center;
+}
+.user-float{
+ padding:5px 12px 5px 5px;
+ border:1px solid #ffffff3d;
+ border-radius:999px;
+ background:#ffffff20;
+}
+.page-heading .status-pill{margin-right:190px}
+.alert{width:min(calc(100% - 32px),1100px)}
+@media(max-width:900px){
+ .user-float{top:12px;right:18px}
+ .page-heading{flex-wrap:wrap;padding-right:190px}
+ .page-heading .status-pill{margin-right:0}
+}
+@media(max-width:650px){
+ .side-brand{flex-direction:row;align-items:center;gap:8px;padding:4px 8px 10px}
+ .side-logo{width:clamp(96px,30vw,130px);max-height:none}
+ .side-title{font-size:10px}
+ .side-tag{display:none}
+ .user-float{top:10px;right:12px}
+ .user-meta{display:none}
+ .page-heading{padding-right:60px}
+}

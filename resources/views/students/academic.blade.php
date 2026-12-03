@@ -4,7 +4,7 @@
 <div class="app-shell">
     @include('components.sidebar')
     <main class="dashboard">
-        <header class="page-heading"><div><div class="eyebrow">STUDENT PORTAL</div><h1>Academic Information</h1><p>Your current account information.</p></div></header>
+        <header class="page-heading"><div><div class="eyebrow">STUDENT PORTAL</div><h1>Academic Information</h1><p>Your current account information.</p></div><span class="status-pill">View-only information</span></header>
         <section class="panel">
             <div class="stats-grid">
                 <div class="stat"><span>Batch year</span><strong>{{ $user->batch_year ?? '—' }}</strong></div>
