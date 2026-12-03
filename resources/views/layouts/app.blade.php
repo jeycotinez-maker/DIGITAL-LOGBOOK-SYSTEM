@@ -9,7 +9,7 @@
 <body class="{{ auth()->check() ? 'is-auth' : 'is-guest' }}">
 @guest
 <header class="topbar">
- <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('images/pn-logo.png') }}" alt="Passerelles Numériques Philippines"><span><b>Smart Logbook Tracker</b><small>Track. Monitor. Ensure.</small></span></a>
+ <a class="brand" href="{{ route('home') }}"><img class="brand-logo" src="{{ asset('images/pn-logo.png') }}" alt="Passerelles Numériques Philippines">@unless(request()->routeIs('home'))<span><b>Smart Logbook Tracker</b><small>Track. Monitor. Ensure.</small></span>@endunless</a>
 </header>
 @endguest
 @auth
