@@ -39,10 +39,15 @@
                 </div>
             @endif
             <label>Password
-                <input type="password" name="password" required minlength="8">
+                <input type="password" name="password" required
+                    @if($role === 'student') minlength="4" maxlength="4" @else minlength="8" @endif>
+                @if($role === 'student')
+                    <small class="muted">Use exactly 4 characters, such as letters, numbers, or symbols.</small>
+                @endif
             </label>
             <label>Confirm password
-                <input type="password" name="password_confirmation" required minlength="8">
+                <input type="password" name="password_confirmation" required
+                    @if($role === 'student') minlength="4" maxlength="4" @else minlength="8" @endif>
             </label>
             <button class="btn btn-primary full">Register</button>
         </form>

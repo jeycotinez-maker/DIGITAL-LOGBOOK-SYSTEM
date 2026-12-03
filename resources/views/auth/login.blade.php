@@ -6,7 +6,7 @@
     <section class="auth-card">
         <div class="eyebrow">SECURE ACCESS</div>
         <h1>{{ $role ? ucfirst($role).' Login' : 'Welcome back' }}</h1>
-        <p class="muted">Use your PN ID or registered email address.</p>
+        <p class="muted">Use your PN ID or registered email address.@if($role === 'student') New student accounts use the same 4-character password chosen at registration.@endif</p>
         <form method="POST" action="{{ route('login.submit') }}" class="form-stack">
             @csrf
             @if($role)<input type="hidden" name="role" value="{{ $role }}">@endif

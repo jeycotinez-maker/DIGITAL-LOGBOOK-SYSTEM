@@ -5,6 +5,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +24,7 @@ class AttendanceController extends Controller {
         $data = $request->validate([
             'pn_id'=>$this->pnIdRules($request),
             'block_section'=>$this->blockRules($request),
+            'password'=>$this->attendancePasswordRules($request),
             'remarks'=>'nullable|string|max:250',
         ], $this->attendanceValidationMessages());
         $target = $this->targetUser($request,$actor,$data);
@@ -48,6 +50,7 @@ class AttendanceController extends Controller {
         $data = $request->validate([
             'pn_id'=>$this->pnIdRules($request),
             'block_section'=>$this->blockRules($request),
+            'password'=>$this->attendancePasswordRules($request),
         ], $this->attendanceValidationMessages());
         $target = $this->targetUser($request,$actor,$data);
         $ipAddress = $request->ip();
@@ -115,11 +118,17 @@ class AttendanceController extends Controller {
             ? ['required','string','max:40']
             : ['nullable','string','max:40'];
     }
+    private function attendancePasswordRules(Request $request): array {
+        return $request->routeIs('admin.students.logbook.*')
+            ? ['required','string']
+            : ['nullable','string'];
+    }
     private function attendanceValidationMessages(): array {
         return [
             'pn_id.required'=>'Enter the student ID (PN ID) before recording attendance.',
             'pn_id.exists'=>'No registered student was found with this ID. Check the PN ID and try again.',
             'block_section.required'=>'Enter the student block before recording attendance.',
+            'password.required'=>'Enter the password used by this student account.',
         ];
     }
     private function targetUser(Request $request, User $actor, array $data): User {
@@ -129,6 +138,12 @@ class AttendanceController extends Controller {
             && trim((string)$target->block_section) !== trim($data['block_section'])) {
             throw ValidationException::withMessages([
                 'block_section'=>'The Student Block does not match the registered block for this PN ID. Check both fields and try again.',
+            ]);
+        }
+        if ($request->routeIs('admin.students.logbook.*')
+            && !Hash::check($data['password'], $target->password)) {
+            throw ValidationException::withMessages([
+                'password'=>'The password does not match this student ID. Check it and try again.',
             ]);
         }
         return $target;

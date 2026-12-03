@@ -37,11 +37,14 @@ class AuthController extends Controller {
         return redirect()->intended(route('dashboard'));
     }
     public function register(Request $request) {
+        $passwordRules = $request->input('role') === 'student'
+            ? ['required','string','size:4','confirmed']
+            : ['required','confirmed',Password::min(8)->letters()->numbers()];
         $rules = [
             'role'=>'required|in:student,staff,admin',
             'name'=>'required|string|min:3|max:120',
             'email'=>'required|email:rfc,dns|max:190|unique:users,email',
-            'password'=>['required','confirmed',Password::min(8)->letters()->numbers()]
+            'password'=>$passwordRules
         ];
         if ($request->input('role') === 'student') {
             $rules += [
@@ -51,7 +54,9 @@ class AuthController extends Controller {
                 'semester'=>'required|string|max:30'
             ];
         }
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, [
+            'password.size'=>'Student passwords must be exactly 4 characters.',
+        ]);
         $allowed = config('smartlog.allowed_email_domain');
         if ($allowed && strtolower(substr(strrchr($data['email'], '@'), 1)) !== strtolower($allowed)) {
             return back()->withErrors(['email'=>"Please use your approved {$allowed} email address."])->withInput();
