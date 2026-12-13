@@ -2,7 +2,7 @@
 @section('title','Log in')
 @section('content')
 <main class="auth-wrap">
-    <a class="back-link" href="{{ route('roles','login') }}">← Change role</a>
+    <a class="back-link" href="{{ route('roles','login') }}" aria-label="Change role" title="Change role"><span aria-hidden="true">&lt;</span></a>
     <section class="auth-card">
         <div class="eyebrow">SECURE ACCESS</div>
         <h1>{{ $role ? ucfirst($role).' Login' : 'Welcome back' }}</h1>

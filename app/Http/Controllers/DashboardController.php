@@ -108,8 +108,12 @@ class DashboardController extends Controller
             ->whereNull('time_out')->where('time_in', '<=', $overdueCutoff))->count();
         $notLoggedIn = (clone $studentsQuery)->whereDoesntHave('latestAttendance')->count();
         $totalAccounts = User::count();
-        $todayLogs = Attendance::whereDate('date', today())->count();
-        $completedToday = Attendance::whereDate('date', today())->whereNotNull('time_out')->count();
+        $todayDate = now(config('app.display_timezone'))->toDateString();
+        $usedLogbookToday = (clone $studentsQuery)->whereHas('attendances', fn ($query) => $query
+            ->whereDate('date', $todayDate))->count();
+        $notUsedLogbookToday = max(0, $totalStudents - $usedLogbookToday);
+        $todayLogs = Attendance::whereDate('date', $todayDate)->count();
+        $completedToday = Attendance::whereDate('date', $todayDate)->whereNotNull('time_out')->count();
         $completionRate = $todayLogs > 0 ? (int) round(($completedToday / $todayLogs) * 100) : null;
 
         $query = (clone $studentsQuery)->with(['latestAttendance', 'latestTimeOut']);
@@ -163,7 +167,6 @@ class DashboardController extends Controller
 
         $batches = (clone $studentsQuery)->whereNotNull('batch_year')->distinct()->orderBy('batch_year')->pluck('batch_year');
         $sections = (clone $studentsQuery)->whereNotNull('block_section')->distinct()->orderBy('block_section')->pluck('block_section');
-        $weeklyAttendance = $this->weeklyAttendance();
 
         return view('dashboards.admin', compact(
             'students',
@@ -177,34 +180,9 @@ class DashboardController extends Controller
             'completionRate',
             'batches',
             'sections',
-            'weeklyAttendance'
+            'usedLogbookToday',
+            'notUsedLogbookToday'
         ));
-    }
-
-    private function weeklyAttendance(): array
-    {
-        $thisWeekStart = now()->startOfWeek();
-        $lastWeekStart = $thisWeekStart->copy()->subWeek();
-        $thisWeekEnd = $thisWeekStart->copy()->addDays(6);
-        $counts = Attendance::query()
-            ->selectRaw('DATE(date) as attendance_date, COUNT(*) as total')
-            ->whereDate('date', '>=', $lastWeekStart->toDateString())
-            ->whereDate('date', '<=', $thisWeekEnd->toDateString())
-            ->groupBy('attendance_date')
-            ->pluck('total', 'attendance_date');
-
-        $days = [];
-        for ($offset = 0; $offset < 7; $offset++) {
-            $thisWeekDay = $thisWeekStart->copy()->addDays($offset);
-            $lastWeekDay = $lastWeekStart->copy()->addDays($offset);
-            $days[] = [
-                'label' => $thisWeekDay->format('D'),
-                'this_week' => (int) ($counts[$thisWeekDay->toDateString()] ?? 0),
-                'last_week' => (int) ($counts[$lastWeekDay->toDateString()] ?? 0),
-            ];
-        }
-
-        return $days;
     }
 
     private function formatDuration(int $minutes): string

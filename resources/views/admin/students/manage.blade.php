@@ -31,16 +31,32 @@
                                             <td>{{ $student->name }}</td>
                                             <td>{{ $student->email }}</td>
                                             <td>
-                                                <form method="POST" action="{{ route('admin.students.deactivate',$student) }}" onsubmit="return confirm('Deactivate this student account? The student will no longer be able to sign in, and attendance history will be retained.')">
-                                                    @csrf
-                                                    <button class="btn btn-red btn-sm" type="submit">Deactivate</button>
-                                                </form>
+                                                <button class="btn btn-red btn-sm" type="button" data-dialog-open="deactivate-dialog-{{ $student->id }}" aria-haspopup="dialog">Deactivate</button>
                                             </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
                         </div>
+                        @foreach($students as $student)
+                            <dialog class="logbook-dialog account-deactivate-dialog" id="deactivate-dialog-{{ $student->id }}" aria-labelledby="deactivate-title-{{ $student->id }}">
+                                <div class="logbook-dialog-head">
+                                    <div>
+                                        <div class="eyebrow">ACCOUNT CONTROL</div>
+                                        <h2 id="deactivate-title-{{ $student->id }}">Confirm Deactivation</h2>
+                                        <p class="muted">Deactivate {{ $student->name }}’s account? They will no longer be able to sign in. Their attendance will remain in Logbook History.</p>
+                                    </div>
+                                    <button class="dialog-close" type="button" aria-label="Close" data-dialog-close>&times;</button>
+                                </div>
+                                <div class="account-deactivate-actions">
+                                    <button class="btn btn-outline" type="button" data-dialog-close>No, go back</button>
+                                    <form method="POST" action="{{ route('admin.students.deactivate',$student) }}">
+                                        @csrf
+                                        <button class="btn btn-red" type="submit">Yes, deactivate</button>
+                                    </form>
+                                </div>
+                            </dialog>
+                        @endforeach
                     @endforeach
                 </section>
             @empty

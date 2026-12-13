@@ -109,7 +109,7 @@ class AttendanceController extends Controller {
         $utcStart = $localStart->copy()->utc();
         $utcEnd = $localStart->copy()->addDay()->utc();
         $yesterdayDate = now($displayTimezone)->subDay()->toDateString();
-        $studentQuery = User::where('role','student');
+        $studentQuery = User::withTrashed()->where('role','student');
         if ($blockSection !== '') $studentQuery->where('block_section',$blockSection);
         $students = $studentQuery
             ->with(['attendances'=>fn($q)=>$q
@@ -118,6 +118,9 @@ class AttendanceController extends Controller {
                     ->orWhere(fn($times)=>$times->whereNull('time_in')->where('time_out','>=',$utcStart)->where('time_out','<',$utcEnd)))
                 ->orderByRaw('COALESCE(time_out, time_in) DESC')->orderByDesc('id')])
             ->orderByRaw('LOWER(name)')->get();
+        $students = $students
+            ->filter(fn($student)=>!$student->trashed() || $student->attendances->isNotEmpty())
+            ->values();
         foreach ($students as $student) {
             $student->daily_attendance = AttendanceHistory::pairOrphanedLogOuts($student->attendances)->first();
         }

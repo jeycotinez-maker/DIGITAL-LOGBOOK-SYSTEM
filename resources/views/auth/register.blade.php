@@ -2,7 +2,7 @@
 @section('title',ucfirst($role).' registration')
 @section('content')
 <main class="auth-wrap">
-    <a class="back-link" href="{{ route('roles','signup') }}">← Change account type</a>
+    <a class="back-link" href="{{ route('roles','signup') }}" aria-label="Change account type" title="Change account type"><span aria-hidden="true">&lt;</span></a>
     <section class="auth-card">
         <div class="eyebrow">{{ strtoupper($role) }} ACCOUNT</div>
         <h1>Create your {{ $role }} account</h1>

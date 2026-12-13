@@ -4,7 +4,7 @@
 <div class="app-shell">
     @include('components.sidebar')
     <main class="dashboard">
-        <a class="back-link" href="{{ route('students.index') }}">← Students</a>
+        <a class="back-link" href="{{ route('students.index') }}" aria-label="Back to students" title="Back to students"><span aria-hidden="true">&lt;</span></a>
         <header class="page-heading"><div><div class="eyebrow">STUDENT PROFILE</div><h1>{{ $user->name }}</h1><p>{{ $user->pn_id ?? 'No PN ID' }} · Batch {{ $user->batch_year ?? '—' }} · Block {{ $user->block_section ?? '—' }}</p></div></header>
         <section class="panel">
             <div class="table-wrap">

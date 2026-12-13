@@ -23,32 +23,31 @@
         <div class="admin-analysis-grid">
             <section class="panel chart-panel">
                 <div class="panel-head">
-                    <div><h2>System Analytics</h2><p class="muted">Attendance sessions by day.</p></div>
-                    <div class="chart-legend"><span><i class="legend-dot legend-current"></i>This Week</span><span><i class="legend-dot legend-previous"></i>Last Week</span></div>
+                    <div><h2>Student Logbook Use</h2><p class="muted">Today’s students with logbook activity.</p></div>
                 </div>
                 @php
-                    $chartValues = array_merge(array_column($weeklyAttendance, 'this_week'), array_column($weeklyAttendance, 'last_week'));
-                    $chartMax = max(1, ...$chartValues);
-                    $chartX = fn (int $index): int => 42 + ($index * 78);
-                    $chartY = fn (int $value): float => 170 - (($value / $chartMax) * 125);
-                    $thisWeekPoints = collect($weeklyAttendance)->values()->map(fn ($day, $index) => $chartX($index).','.round($chartY($day['this_week']), 1))->implode(' ');
-                    $lastWeekPoints = collect($weeklyAttendance)->values()->map(fn ($day, $index) => $chartX($index).','.round($chartY($day['last_week']), 1))->implode(' ');
+                    $chartMax = max(1, $usedLogbookToday, $notUsedLogbookToday);
+                    $chartBottom = 170;
+                    $chartHeight = 125;
+                    $usedBarHeight = ($usedLogbookToday / $chartMax) * $chartHeight;
+                    $notUsedBarHeight = ($notUsedLogbookToday / $chartMax) * $chartHeight;
+                    $usedBarTop = $chartBottom - $usedBarHeight;
+                    $notUsedBarTop = $chartBottom - $notUsedBarHeight;
                 @endphp
                 <div class="chart-wrap">
-                    <svg class="attendance-chart" viewBox="0 0 530 205" role="img" aria-labelledby="attendance-chart-title attendance-chart-description">
-                        <title id="attendance-chart-title">Weekly attendance comparison</title>
-                        <desc id="attendance-chart-description">Daily attendance sessions compared with the previous week.</desc>
-                        <line x1="30" y1="45" x2="510" y2="45" class="chart-grid-line"/>
-                        <line x1="30" y1="85" x2="510" y2="85" class="chart-grid-line"/>
-                        <line x1="30" y1="125" x2="510" y2="125" class="chart-grid-line"/>
-                        <line x1="30" y1="170" x2="510" y2="170" class="chart-grid-line"/>
-                        <polyline points="{{ $lastWeekPoints }}" class="chart-line chart-line-previous"/>
-                        <polyline points="{{ $thisWeekPoints }}" class="chart-line chart-line-current"/>
-                        @foreach($weeklyAttendance as $index => $day)
-                            <circle cx="{{ $chartX($index) }}" cy="{{ round($chartY($day['last_week']), 1) }}" r="3" class="chart-point chart-point-previous"/>
-                            <circle cx="{{ $chartX($index) }}" cy="{{ round($chartY($day['this_week']), 1) }}" r="4" class="chart-point chart-point-current"/>
-                            <text x="{{ $chartX($index) }}" y="194" text-anchor="middle" class="chart-day">{{ $day['label'] }}</text>
-                        @endforeach
+                    <svg class="attendance-chart" viewBox="0 0 530 220" role="img" aria-labelledby="logbook-chart-title logbook-chart-description">
+                        <title id="logbook-chart-title">Student logbook use today</title>
+                        <desc id="logbook-chart-description">{{ $usedLogbookToday }} students used the logbook today; {{ $notUsedLogbookToday }} students did not.</desc>
+                        <line x1="70" y1="45" x2="460" y2="45" class="chart-grid-line"/>
+                        <line x1="70" y1="85" x2="460" y2="85" class="chart-grid-line"/>
+                        <line x1="70" y1="125" x2="460" y2="125" class="chart-grid-line"/>
+                        <line x1="70" y1="{{ $chartBottom }}" x2="460" y2="{{ $chartBottom }}" class="chart-grid-line"/>
+                        <rect x="150" y="{{ $usedBarTop }}" width="90" height="{{ $usedBarHeight }}" rx="6" class="chart-bar-used"/>
+                        <rect x="290" y="{{ $notUsedBarTop }}" width="90" height="{{ $notUsedBarHeight }}" rx="6" class="chart-bar-not-used"/>
+                        <text x="195" y="{{ max(32, $usedBarTop - 10) }}" text-anchor="middle" class="chart-value">{{ number_format($usedLogbookToday) }}</text>
+                        <text x="335" y="{{ max(32, $notUsedBarTop - 10) }}" text-anchor="middle" class="chart-value">{{ number_format($notUsedLogbookToday) }}</text>
+                        <text x="195" y="194" text-anchor="middle" class="chart-category">Used Logbook</text>
+                        <text x="335" y="194" text-anchor="middle" class="chart-category">Did Not Logbook</text>
                     </svg>
                 </div>
             </section>

@@ -2,7 +2,7 @@
 @section('title','Choose your role')
 @section('content')
 <main class="auth-wrap">
-    <a class="back-link" href="{{ route('home') }}">← Back</a>
+    <a class="back-link" href="{{ route('home') }}" aria-label="Back to welcome page" title="Back to welcome page"><span aria-hidden="true">&lt;</span></a>
     <section class="auth-card wide">
         <div class="eyebrow">PN DIGITAL LOGBOOK</div>
         <h1>{{ $mode === 'signup' ? 'Create an account' : 'Choose your role' }}</h1>

@@ -73,7 +73,7 @@ class AuthController extends Controller {
         ]);
         if ($data['role'] === 'student') {
             $user = DB::transaction(function () use ($data) {
-                $last = User::where('batch_year', $data['batch_year'])->lockForUpdate()->max('pn_id');
+                $last = User::withTrashed()->where('batch_year', $data['batch_year'])->lockForUpdate()->max('pn_id');
                 $sequence = $last ? ((int)substr($last, -2) + 1) : 1;
                 if ($sequence > 99) throw \Illuminate\Validation\ValidationException::withMessages(['batch_year'=>'The PN ID sequence for this batch is full. Contact an administrator.']);
                 return User::create([
