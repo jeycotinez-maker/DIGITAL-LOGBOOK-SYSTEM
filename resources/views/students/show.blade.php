@@ -16,7 +16,7 @@
                                 <td>{{ ($record->time_in ?? $record->time_out)?->timezone(config('app.display_timezone'))->format('M d, Y') ?? '—' }}</td>
                                 <td>{{ $user->name }}</td>
                                 <td>{{ $record->time_in?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
-                                <td>{{ $record->time_out?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
+                                <td>{{ ($record->display_time_out ?? $record->time_out)?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
                                 <td>
                                     @if($record->time_in && $record->time_out)
                                         <span class="badge badge-muted">Complete</span>

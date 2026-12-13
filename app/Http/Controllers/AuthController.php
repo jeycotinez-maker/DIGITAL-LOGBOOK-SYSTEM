@@ -37,13 +37,25 @@ class AuthController extends Controller {
         return redirect()->intended(route('dashboard'));
     }
     public function register(Request $request) {
+        $request->merge([
+            'email'=>strtolower(trim((string)$request->input('email'))),
+        ]);
+        $emailDomain = config('smartlog.registration_email_domain');
+        $emailLocalPartMaxLength = config('smartlog.registration_email_local_part_max_length');
+        $emailStructurePattern = '/^[a-z0-9._%+-]{1,'.$emailLocalPartMaxLength.'}@'.preg_quote($emailDomain, '/').'$/';
         $passwordRules = $request->input('role') === 'student'
             ? ['required','string','size:4','confirmed']
             : ['required','confirmed',Password::min(8)->letters()->numbers()];
         $rules = [
             'role'=>'required|in:student,staff,admin',
             'name'=>'required|string|min:3|max:120',
-            'email'=>'required|email:rfc,dns|max:190|unique:users,email',
+            'email'=>[
+                'required',
+                'email:rfc,dns',
+                'max:190',
+                'regex:'.$emailStructurePattern,
+                'unique:users,email',
+            ],
             'password'=>$passwordRules
         ];
         if ($request->input('role') === 'student') {
@@ -56,11 +68,9 @@ class AuthController extends Controller {
         }
         $data = $request->validate($rules, [
             'password.size'=>'Student passwords must be exactly 4 characters.',
+            'email.regex'=>'Use your organization email with no more than '.$emailLocalPartMaxLength.' characters before @'.$emailDomain.'.',
+            'email.dns'=>'This email domain does not appear to accept email. Use an address ending in @'.$emailDomain.'.',
         ]);
-        $allowed = config('smartlog.allowed_email_domain');
-        if ($allowed && strtolower(substr(strrchr($data['email'], '@'), 1)) !== strtolower($allowed)) {
-            return back()->withErrors(['email'=>"Please use your approved {$allowed} email address."])->withInput();
-        }
         if ($data['role'] === 'student') {
             $user = DB::transaction(function () use ($data) {
                 $last = User::where('batch_year', $data['batch_year'])->lockForUpdate()->max('pn_id');

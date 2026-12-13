@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Attendance;
 use App\Models\User;
+use App\Support\AttendanceHistory;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -19,7 +20,15 @@ class DashboardController extends Controller
         abort_unless($user->role === $role || ($user->role === 'admin' && $role === 'staff'), 403);
 
         if ($role === 'student') {
-            $recentAttendance = $user->attendances()->orderByDesc('created_at')->orderByDesc('id')->limit(4)->get();
+            $recentDates = $user->attendances()
+                ->select('date')
+                ->distinct()
+                ->orderByDesc('date')
+                ->limit(4)
+                ->pluck('date');
+            $recentAttendance = AttendanceHistory::daily(
+                $user->attendances()->whereIn('date', $recentDates)->get()
+            )->take(4)->values();
             $openAttendance = $user->attendances()->whereNull('time_out')->latest('time_in')->first();
             $latestAttendance = $user->attendances()->orderByDesc('created_at')->orderByDesc('id')->first();
             $canTimeOut = (bool) ($openAttendance || !$latestAttendance || $latestAttendance->time_in !== null);

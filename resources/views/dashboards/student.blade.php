@@ -34,13 +34,13 @@
                     <tbody>
                         @forelse($recentAttendance as $record)
                             <tr>
-                                <td>{{ ($record->time_in ?? $record->time_out)?->timezone(config('app.display_timezone'))->format('M d, Y') ?? '—' }}</td>
-                                <td>{{ $record->time_in?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
-                                <td>{{ $record->time_out?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
+                                <td>{{ $record->date?->format('M d, Y') ?? '—' }}</td>
+                                <td><div class="attendance-times">@forelse($record->time_ins as $timeIn)<span>{{ $timeIn->timezone(config('app.display_timezone'))->format('h:i A') }}</span>@empty—@endforelse</div></td>
+                                <td><div class="attendance-times">@forelse($record->time_outs as $timeOut)<span>{{ $timeOut->timezone(config('app.display_timezone'))->format('h:i A') }}</span>@empty—@endforelse</div></td>
                                 <td>
-                                    @if($record->time_in && $record->time_out)
+                                    @if($record->status === 'complete')
                                         <span class="badge badge-muted">Complete</span>
-                                    @elseif($record->time_out)
+                                    @elseif($record->status === 'outside')
                                         <span class="badge badge-muted">Outside</span>
                                     @else
                                         <span class="badge badge-green">Inside</span>

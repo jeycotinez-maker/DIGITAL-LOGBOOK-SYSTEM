@@ -37,6 +37,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/attendance', [AttendanceController::class, 'index'])->middleware('role:student,staff,admin')->name('attendance.index');
     Route::get('/students', [StudentController::class, 'index'])->middleware('role:staff,admin')->name('students.index');
     Route::get('/students/{user}', [StudentController::class, 'show'])->middleware('role:staff,admin')->name('students.show');
+    Route::get('/admin/student-accounts', [StudentController::class, 'manageAccounts'])->middleware('role:admin')->name('admin.students.manage');
+    Route::post('/admin/student-accounts/{user}/deactivate', [StudentController::class, 'deactivate'])->middleware('role:admin')->name('admin.students.deactivate');
     Route::get('/reports', [ReportController::class, 'index'])->middleware('role:staff,admin')->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'export'])->middleware('role:admin,staff')->name('reports.export');
     Route::get('/settings/academic', [AcademicSettingController::class, 'edit'])->middleware('role:admin')->name('settings.academic');

@@ -27,18 +27,18 @@
                     <thead><tr><th>Date</th><th>Student</th><th>Time In</th><th>Time Out</th><th>Status</th></tr></thead>
                     <tbody>
                         @forelse($students as $student)
-                            @php($record = $student->attendances->first())
+                            @php($record = $student->daily_attendance)
                             <tr>
                                 <td>{{ \Illuminate\Support\Carbon::parse($selectedDate)->format('M d, Y') }}</td>
                                 <td>{{ $student->name }}</td>
                                 <td>{{ $record?->time_in?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
-                                <td>{{ $record?->time_out?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
+                                <td>{{ ($record?->display_time_out ?? $record?->time_out)?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
                                 <td>
                                     @if(!$record)
                                         <span class="badge badge-muted">Not logged in</span>
                                     @elseif($record->time_out && !$record->time_in)
                                         <span class="badge badge-muted">Outside</span>
-                                    @elseif($record->status === 'inside')
+                                    @elseif($record->time_in && !$record->time_out)
                                         <span class="badge badge-green">Inside</span>
                                     @else
                                         <span class="badge badge-muted">Complete</span>

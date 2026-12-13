@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\AttendanceHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -13,8 +14,22 @@ class AttendanceController extends Controller {
     public function mine(Request $request) {
         $user = $request->user();
         abort_unless($user instanceof User, 401);
-        $records = $user->attendances()->when($request->filled('date'), fn($q)=>$q->whereDate('date',$request->date))->orderByDesc('created_at')->orderByDesc('id')->paginate(15);
-        return view('attendance.mine', compact('records'));
+        $days = $user->attendances()
+            ->when($request->filled('date'), fn($q)=>$q->whereDate('date',$request->date))
+            ->select('date')
+            ->groupBy('date')
+            ->orderByDesc('date')
+            ->paginate(15)
+            ->withQueryString();
+        $dates = $days->getCollection()->map(fn($day)=>$day->date->format('Y-m-d'));
+        $summaries = AttendanceHistory::daily(
+            $user->attendances()->with('student')->whereIn('date',$dates)->get(),
+            true
+        )->keyBy(fn($summary)=>$summary->student_id.'|'.$summary->date->format('Y-m-d'));
+        $days->setCollection($dates->map(fn($date)=>$summaries->get(
+            $user->getKey().'|'.$date
+        ))->filter()->values());
+        return view('attendance.mine', ['records'=>$days]);
     }
     public function timeIn(Request $request) {
         $actor = $request->user();
@@ -103,13 +118,16 @@ class AttendanceController extends Controller {
                     ->orWhere(fn($times)=>$times->whereNull('time_in')->where('time_out','>=',$utcStart)->where('time_out','<',$utcEnd)))
                 ->orderByRaw('COALESCE(time_out, time_in) DESC')->orderByDesc('id')])
             ->orderByRaw('LOWER(name)')->get();
+        foreach ($students as $student) {
+            $student->daily_attendance = AttendanceHistory::pairOrphanedLogOuts($student->attendances)->first();
+        }
         $blocks = ['1'=>'Block 1','2'=>'Block 2'];
         return response()->view('attendance.index',compact('students','selectedDate','yesterdayDate','blocks','blockSection','blockFilterParams'))
             ->header('Cache-Control','no-store, private, max-age=0');
     }
     private function pnIdRules(Request $request): array {
         if ($request->routeIs('admin.students.logbook.*')) {
-            return ['required','string','max:20',Rule::exists('users','pn_id')->where('role','student')];
+            return ['required','string','max:20',Rule::exists('users','pn_id')->where('role','student')->whereNull('deleted_at')];
         }
         return ['nullable','string','max:20'];
     }

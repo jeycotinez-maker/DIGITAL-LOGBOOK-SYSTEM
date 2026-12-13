@@ -20,6 +20,9 @@
  @endif
  @endif
  @if(auth()->user()->role==='admin')
+ <a href="{{ route('admin.students.manage') }}" class="{{ request()->routeIs('admin.students.manage','admin.students.deactivate')?'active':'' }}">♙ <span>Account Control</span></a>
+ @endif
+ @if(auth()->user()->role==='admin')
  <a href="{{ route('settings.academic') }}" class="{{ request()->routeIs('settings.*')?'active':'' }}">⚙ <span>Academic Control</span></a>
  @endif
 </nav><div class="side-bottom"><form method="POST" action="{{ route('logout') }}">@csrf<button>⇥ <span>Logout</span></button></form></div></aside>

@@ -11,18 +11,18 @@
                     <thead><tr><th>PN ID</th><th>Student</th><th>Time In</th><th>Time Out</th><th>Status</th></tr></thead>
                     <tbody>
                         @foreach($scholars as $scholar)
-                            @php($latest = $scholar->attendances->last())
+                            @php($latest = \App\Support\AttendanceHistory::daily($scholar->attendances)->first())
                             <tr>
                                 <td>{{ $scholar->pn_id ?? '—' }}</td>
                                 <td><a href="{{ route('students.show',$scholar) }}">{{ $scholar->name }}</a></td>
-                                <td>{{ $latest?->time_in?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
-                                <td>{{ $latest?->time_out?->timezone(config('app.display_timezone'))->format('h:i A') ?? '—' }}</td>
+                                <td><div class="attendance-times">@forelse($latest?->time_ins ?? [] as $timeIn)<span>{{ $timeIn->timezone(config('app.display_timezone'))->format('h:i A') }}</span>@empty—@endforelse</div></td>
+                                <td><div class="attendance-times">@forelse($latest?->time_outs ?? [] as $timeOut)<span>{{ $timeOut->timezone(config('app.display_timezone'))->format('h:i A') }}</span>@empty—@endforelse</div></td>
                                 <td>
                                     @if(!$latest)
                                         <span class="badge badge-muted">No entry</span>
-                                    @elseif($latest->time_out && !$latest->time_in)
+                                    @elseif($latest->status === 'outside')
                                         <span class="badge badge-blue">Outside</span>
-                                    @elseif($latest->time_out)
+                                    @elseif($latest->status === 'complete')
                                         <span class="badge badge-muted">Complete</span>
                                     @else
                                         <span class="badge badge-green">Inside</span>

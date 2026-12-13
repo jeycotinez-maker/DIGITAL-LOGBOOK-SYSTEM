@@ -1,2 +1,5 @@
 <?php
-return ['allowed_email_domain' => env('SMARTLOG_EMAIL_DOMAIN', null)];
+return [
+    'registration_email_domain' => 'passerellesnumeriques.org',
+    'registration_email_local_part_max_length' => 6,
+];

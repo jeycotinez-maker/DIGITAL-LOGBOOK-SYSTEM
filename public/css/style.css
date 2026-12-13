@@ -71,6 +71,13 @@ tbody tr:nth-child(even){background:#f7faff}
 .filter-row select{width:100%;border:1px solid #cbd9ec;border-radius:9px;padding:12px;background:#fff;color:var(--ink)}
 .admin-filter-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .admin-student-table{min-width:920px}
+.student-account-table{min-width:720px;table-layout:fixed}
+.student-account-table th:nth-child(1),.student-account-table td:nth-child(1){width:14%}
+.student-account-table th:nth-child(2),.student-account-table td:nth-child(2){width:25%}
+.student-account-table th:nth-child(3),.student-account-table td:nth-child(3){width:40%}
+.student-account-table th:nth-child(4),.student-account-table td:nth-child(4){width:21%;text-align:right}
+.student-account-table td:nth-child(2),.student-account-table td:nth-child(3){overflow:hidden;text-overflow:ellipsis}
+.student-account-table td:nth-child(4) form{display:flex;justify-content:flex-end;margin:0}
 .admin-student-table th{background:var(--navy);color:#fff}
 .badge-blue{background:#e5efff;color:#1556a5}
 .admin-table-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:8px}
@@ -184,6 +191,7 @@ tbody tr:nth-child(even){background:#f7faff}
 .admin-logbook-form{display:grid;gap:16px;margin:20px 0}
 .admin-logbook-form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#33445c}
 .admin-logbook-form input{width:100%;border:1px solid #cbd9ec;border-radius:9px;padding:12px;background:#fff;color:var(--ink)}
+.attendance-times{display:grid;gap:3px;white-space:nowrap}
 .dashboard>.admin-logbook-panel{
  width:min(760px,calc(100% - var(--gutter) - var(--gutter)));
  max-width:760px;

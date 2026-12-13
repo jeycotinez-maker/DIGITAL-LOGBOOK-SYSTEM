@@ -15,6 +15,7 @@
             </label>
             <label>Official email
                 <input type="email" name="email" value="{{ old('email') }}" required>
+                <small class="muted">Use @passerellesnumeriques.org with no more than 6 characters before @.</small>
             </label>
             @if($role === 'student')
                 <div class="form-two">
